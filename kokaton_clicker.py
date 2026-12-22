@@ -2,6 +2,8 @@
 from pathlib import Path
 
 import pygame
+import os
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 
 # 画面と画像の設定
@@ -34,6 +36,21 @@ def load_bird():
     rect = image.get_rect().fit(pygame.Rect((0, 0), BIRD_SIZE))
     return pygame.transform.smoothscale(image, rect.size)
 
+class CatchBird(pygame.sprite.Sprite):
+    def __init__(self,field_size):
+        super().__init__()
+        img = pygame.image.load(FIG_DIR / "3.png").convert_alpha()
+        self.image = pygame.transform.smoothscale(img, (60, 60))
+        self.field_w, self.field_h = field_size
+        self.rect = self.image.get_rect(midbottom=(self.field_w // 2, self.field_h - 10))
+        self.speed = 7
+
+    def update(self, keys):
+        if keys[pygame.K_LEFT]:
+            self.rect.x-=self.speed
+        if keys[pygame.K_RIGHT]:
+            self.rect.x+=self.speed
+        self.rect.clamp_ip(pygame.Rect(0, 0, self.field_w, self.field_h))
 
 def main():
     pygame.init()
@@ -63,6 +80,7 @@ def main():
     play_kp = 0
     clear_kp = 0
     selected_game = None
+    catch_bird = CatchBird(FIELD_RECT.size)
     running = True
 
     while running:
@@ -103,8 +121,10 @@ def main():
 
         # 選択中の追加機能
         if selected_game == 0:
-            pass  # 追加機能1
-
+            keys = pygame.key.get_pressed()
+            catch_bird.update(keys)
+            field.blit(catch_bird.image, catch_bird.rect)
+        
         elif selected_game == 1:
             pass  # 追加機能2
 
